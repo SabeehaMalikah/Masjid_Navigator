@@ -70,17 +70,17 @@
 - [ ] Add geospatial coordinates.
 
 ## Week 10
-- [ ] API testing.
+- [x] API testing.
 
 ## Week 11
-- [ ] React setup + UI layout
+- [x] React setup + UI layout
 
 ## Week 12
-- [ ] Connect React frontend and FastAPI backend.
+- [x] Connect React frontend and FastAPI backend.
 - [ ] Build interactive filter controls.
 
 ## Week 13
-- [ ] Integrate Google Maps JavaScript SDK.
+- [x] Integrate Google Maps JavaScript SDK.
 - [ ] Display map centered on user location with markers for mosques nearby matching filter options.
 - [ ] Connect map markers to mosque cards (clicking markers opens mosque's profile).
 
