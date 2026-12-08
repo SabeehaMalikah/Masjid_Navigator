@@ -232,6 +232,69 @@ async function centerMapOnUser(userCoordinates, mapTools) {
     innerMap.setZoom(14);
 }
 
+async function handleLocationSearch(query) {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    // 1. Check if the query matches a mosque name already loaded in allMosques
+    const matchedMosque = allMosques.find(
+        (m) =>
+            m.name &&
+            m.name.toLowerCase().includes(trimmed.toLowerCase()) &&
+            m.latitude != null &&
+            m.longitude != null
+    );
+
+    let targetCoords = null;
+
+    if (matchedMosque) {
+        targetCoords = {
+            lat: Number(matchedMosque.latitude),
+            lng: Number(matchedMosque.longitude),
+        };
+    } else {
+        // 2. Free OpenStreetMap Nominatim lookup
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(trimmed + ", New York")}`;
+            const res = await fetch(url, {
+                headers: { "Accept-Language": "en" },
+            });
+            const results = await res.json();
+
+            if (results && results.length > 0) {
+                targetCoords = {
+                    lat: parseFloat(results[0].lat),
+                    lng: parseFloat(results[0].lon),
+                };
+            }
+        } catch (error) {
+            console.warn("Location search failed:", error);
+        }
+    }
+
+    if (!targetCoords) {
+        alert("Location not found. Try a neighborhood, ZIP code, address, or mosque name.");
+        return;
+    }
+
+    userCoordinates = targetCoords;
+
+    if (mapTools && mapTools.innerMap) {
+        // index.html: pan map (the "idle" listener automatically refreshes the cards)
+        mapTools.innerMap.panTo(targetCoords);
+        mapTools.innerMap.setZoom(14);
+    } else {
+        // dashboard.html: sort mosques nearest-to-farthest from searched spot and render
+        visibleMosques = [...allMosques].sort((a, b) => {
+            const distA = Number(calculateDistanceMiles(userCoordinates, a.latitude, a.longitude) ?? Infinity);
+            const distB = Number(calculateDistanceMiles(userCoordinates, b.latitude, b.longitude) ?? Infinity);
+            return distA - distB;
+        });
+        currentPage = 0;
+        renderCurrentPage();
+    }
+}
+
 async function initApp() {
     try {
         const [mosques, loadedMapTools, loadedUserCoordinates] = await Promise.all([
@@ -280,6 +343,16 @@ async function initApp() {
             renderCurrentPage();
         }
     });
-}
+
+    const searchInput = document.getElementById("search-bar");
+    if (searchInput) {
+        searchInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                void handleLocationSearch(searchInput.value);
+            }
+        });
+    }
+}      
 
 void initApp();
