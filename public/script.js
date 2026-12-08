@@ -6,8 +6,10 @@ let mapTools = null;
 let userCoordinates = null;
 let lastBoundsKey = "";
 
+const API_BASE_URL = "https://masjid-navigator.onrender.com"
+
 async function fetchAllMosques() {
-    const res = await fetch(`http://127.0.0.1:8000/mosques/?limit=1000`)
+    const res = await fetch(`${API_BASE_URL}/mosques/?limit=1000`)
     if (!res.ok) {
         throw new Error(`HTTP error! Status: ${res.status}`);
     }
