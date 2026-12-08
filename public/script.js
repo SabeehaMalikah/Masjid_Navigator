@@ -1,7 +1,13 @@
-let currentSkip = 0;
+const PAGE_SIZE = 4;
+let allMosques = [];
+let visibleMosques = [];
+let currentPage = 0;
+let mapTools = null;
+let userCoordinates = null;
+let lastBoundsKey = "";
 
-async function fetchMosques(skip = 0) {
-    const res = await fetch(`http://127.0.0.1:8000/mosques/?limit=15&skip=${skip}`)
+async function fetchAllMosques() {
+    const res = await fetch(`http://127.0.0.1:8000/mosques/?limit=1000`)
     if (!res.ok) {
         throw new Error(`HTTP error! Status: ${res.status}`);
     }
@@ -9,17 +15,170 @@ async function fetchMosques(skip = 0) {
     return await res.json();
 }
 
-function populateMosqueCards(mosques) {
-    const listSection = document.querySelector(".list-section");
-    if (!listSection) return;
+function renderAllMapMarkers(mosques, mapTools) {
+    if (!mapTools) return;
+    const { innerMap, AdvancedMarkerElement } = mapTools;
 
-    listSection.innerHTML = "<h2>List View</h2>";
+    mosques.forEach((mosque) => {
+        if (mosque.latitude != null && mosque.longitude != null) {
+            const mosquePin = document.createElement("img");
+            mosquePin.src = "images/mosque_map_marker.png";
+            mosquePin.alt = mosque.name;
+            mosquePin.style.width = "32px";
+            mosquePin.style.height = "32px";
+            mosquePin.style.objectFit = "contain";
+
+            new AdvancedMarkerElement({
+                map: innerMap,
+                position: { lat: mosque.latitude, lng: mosque.longitude },
+                title: mosque.name,
+                content: mosquePin
+            });
+        }
+    });
+}
+
+function syncListWithMap() {
+    if (!mapTools || !mapTools.innerMap) {
+        // Fallback for dashboard.html (where there is no map)
+        visibleMosques = [...allMosques];
+    } else {
+        const bounds = mapTools.innerMap.getBounds();
+        if (!bounds) return;
+
+        const boundsKey = bounds.toUrlValue();
+        if (boundsKey === lastBoundsKey) return;
+        lastBoundsKey = boundsKey;
+
+        visibleMosques = allMosques.filter((mosque) => {
+            if (mosque.latitude == null || mosque.longitude == null) return false;
+            return bounds.contains({
+                lat: Number(mosque.latitude),
+                lng: Number(mosque.longitude),
+            });
+        });
+    }
+
+    currentPage = 0;
+    renderCurrentPage();
+}
+
+function renderCurrentPage() {
+    const start = currentPage * PAGE_SIZE;
+    const pageMosques = visibleMosques.slice(start, start + PAGE_SIZE);
+
+    populateMosqueCards(pageMosques, userCoordinates);
+
+    const totalPages = Math.max(1, Math.ceil(visibleMosques.length / PAGE_SIZE));
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const pageIndicator = document.getElementById("page-indicator");
+
+    if (pageIndicator) {
+        pageIndicator.textContent = `Page ${currentPage + 1} of ${totalPages} (${visibleMosques.length} in view)`;
+    }
+    if (prevBtn) prevBtn.disabled = currentPage === 0;
+    if (nextBtn) nextBtn.disabled = start + PAGE_SIZE >= visibleMosques.length;
+}
+
+// Haversine Distance
+// function calculateDistanceMiles(userCoords, mosqueLat, mosqueLng) {
+//     if (!userCoords || mosqueLat == null || mosqueLng == null) return null;
+
+//     const toRadians = (deg) => (deg * Math.PI) / 180;
+//     const earthRadiusMiles = 3958.8; // Earth's radius in miles
+
+//     const dLat = toRadians(Number(mosqueLat) - userCoords.lat);
+//     const dLng = toRadians(Number(mosqueLng) - userCoords.lng);
+
+//     const a =
+//         Math.sin(dLat / 2) ** 2 +
+//         Math.cos(toRadians(userCoords.lat)) *
+//             Math.cos(toRadians(Number(mosqueLat))) *
+//             Math.sin(dLng / 2) ** 2;
+
+//     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+//     const distance = earthRadiusMiles * c;
+
+//     return distance.toFixed(1); 
+// }
+
+function calculateDistanceMiles(userCoords, mosqueLat, mosqueLng) {
+    if (!userCoords || mosqueLat == null || mosqueLng == null) return null;
+
+    const pointA = new google.maps.LatLng(userCoords.lat, userCoords.lng);
+    const pointB = new google.maps.LatLng(Number(mosqueLat), Number(mosqueLng));
+    const distanceInMeters = google.maps.geometry.spherical.computeDistanceBetween(pointA, pointB)
+
+    return (distanceInMeters*0.000621371).toFixed(1); 
+}
+
+function buildDirectionsUrl(userCoords, mosque) {
+    const baseUrl = "https://www.google.com/maps/dir/?api=1";
+    const params = new URLSearchParams();
+
+    // 1. Set destination using the mosque's coordinates (or fallback to address/name)
+    if (mosque.latitude != null && mosque.longitude != null) {
+        params.set("destination", `${mosque.latitude},${mosque.longitude}`);
+    } else if (mosque.address) {
+        params.set("destination", mosque.address);
+    }
+
+    // 2. Include destination_place_id so Google Maps displays the exact mosque name & business pin
+    if (mosque.google_places_id) {
+        params.set("destination_place_id", mosque.google_places_id);
+    }
+
+    // 3. Set origin to the user's coordinates if granted
+    if (userCoords) {
+        params.set("origin", `${userCoords.lat},${userCoords.lng}`);
+    }
+
+    return `${baseUrl}&${params.toString()}`;
+}
+
+function getUserLocation() {
+    return new Promise((resolve) => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const obj = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                    }
+                    resolve(obj);
+                },
+                (error) => {
+                    console.warn("Location access denied or unavailable", error.message);
+                    resolve(null);
+                }
+            );
+        } else {
+            console.log("Geolocation is not supported");
+            resolve(null);
+        }
+    });
+}
+
+function populateMosqueCards(mosques, userCoordinates) {
+    const container = document.getElementById("mosque-cards-container");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (mosques.length === 0) {
+            container.innerHTML = "<p>No masjids in this map area. Zoom out or drag the map to explore.</p>";
+            return;
+    }
 
     mosques.forEach((mosque) => {
         const card = document.createElement("div");
         card.classList.add("mosque-card");
         
         const imagePath = `images/mosques/${mosque.google_places_id}.jpg`;
+        const distance = calculateDistanceMiles(userCoordinates, mosque.latitude, mosque.longitude);
+        const distanceLabel = distance !== null ? `${distance} mi` : "Distance";
+        const directionsUrl = buildDirectionsUrl(userCoordinates, mosque);
 
         card.innerHTML = `
             <img src="${imagePath}" alt="Photo of ${mosque.name}" onerror="this.onerror=null; this.src='images/empty_box.png';">
@@ -33,12 +192,14 @@ function populateMosqueCards(mosques) {
             <div class="badge-group">
                     <button class="mosque-feature verified">&#10003; Women's Section</button>
                     <button class="mosque-feature">&#9733; ${mosque.rating}</button>
-                    <button class="mosque-feature">&#128205 Distance</button>
+                    <a class="mosque-feature" href="${directionsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Get directions to ${mosque.name}">
+                        <button type="button" class="mosque-feature"> &#128205; ${distanceLabel} </button>
+                    </a>
                 </div>
             </div>
         `;
 
-        listSection.appendChild(card);
+        container.appendChild(card);
     });
 }
 
@@ -49,6 +210,7 @@ async function initMap() {
     const [{ AdvancedMarkerElement }] = await Promise.all([
         google.maps.importLibrary('marker'),
         google.maps.importLibrary('maps'),
+        google.maps.importLibrary('geometry'),
     ]);
 
     const innerMap = mapElement.innerMap;
@@ -59,33 +221,62 @@ async function initMap() {
     return { innerMap, AdvancedMarkerElement };
 }
 
-function renderMapMarkers(mosques, mapTools) {
-    if (!mapTools) return;
-    const { innerMap, AdvancedMarkerElement } = mapTools;
+async function centerMapOnUser(userCoordinates, mapTools) {
+    if (!userCoordinates || !mapTools || !mapTools.innerMap) return;
+    const { innerMap } = mapTools;
 
-    mosques.forEach((mosque) => {
-        if (mosque.latitude != null && mosque.longitude != null) {
-            new AdvancedMarkerElement({
-                map: innerMap,
-                position: { lat: mosque.latitude, lng: mosque.longitude },
-                title: mosque.name,
-            });
-        }
-    });
+    innerMap.panTo(userCoordinates);
+    innerMap.setZoom(14);
 }
 
 async function initApp() {
     try {
-        const [mosques, mapTools] = await Promise.all([
-            fetchMosques(),
+        const [mosques, loadedMapTools, loadedUserCoordinates] = await Promise.all([
+            fetchAllMosques(),
             initMap(),
+            getUserLocation()
         ]);
 
-        populateMosqueCards(mosques);
-        populateMapMarkers(mosques, mapTools);
+        allMosques = mosques;
+        mapTools = loadedMapTools;
+        userCoordinates = loadedUserCoordinates;
+
+        // sort allMosques nearest-to-farthest once if user location is granted
+        if (userCoordinates) {
+            allMosques.sort((a, b) => {
+                const distA = Number(calculateDistanceMiles(userCoordinates, a.latitude, a.longitude) ?? Infinity);
+                const distB = Number(calculateDistanceMiles(userCoordinates, b.latitude, b.longitude) ?? Infinity);
+                return distA - distB;
+            });
+        }
+        // populateMosqueCards(mosques, userCoordinates);
+        renderAllMapMarkers(mosques, mapTools);
+        centerMapOnUser(userCoordinates, mapTools);
     } catch (error) {
         console.error("Failed to initialize app:", error);
     }
+
+    if (mapTools && mapTools.innerMap) {
+        mapTools.innerMap.addListener("idle", syncListWithMap);
+    } else {
+        // On dashboard.html (no map), show all mosques paginated 4 at a time
+        visibleMosques = [...allMosques];
+        renderCurrentPage();
+    }
+
+    document.getElementById("prev-btn")?.addEventListener("click", () => {
+        if (currentPage > 0) {
+            currentPage--;
+            renderCurrentPage();
+        }
+    });
+
+    document.getElementById("next-btn")?.addEventListener("click", () => {
+        if ((currentPage + 1) * PAGE_SIZE < visibleMosques.length) {
+            currentPage++;
+            renderCurrentPage();
+        }
+    });
 }
 
 void initApp();

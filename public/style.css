@@ -12,7 +12,7 @@ header{
     align-items: center;
     padding: 10px;
     font-size: large;
-    height: 40px;
+    height: 30px;
     border-bottom: 2px solid #BDB3A3;
 }
 
@@ -22,7 +22,7 @@ nav{
     justify-content: space-between;
     align-items: center;
     padding: 8px;
-    height: 30px;
+    height: 20px;
 
 }
 
@@ -55,22 +55,21 @@ img{
     width: 20px;
 }
 
-footer{
-    background-color: #314B6E;
-    color:#BDB3A3;
-    display: flex;
-    font-size: large;
-    justify-content:space-between;
-    padding: 10px;
-}
-
-#contact_button{
+footer {
     background-color: #314B6E;
     color: #BDB3A3;
     display: flex;
+    font-size: large;
     justify-content: space-between;
-    margin: 5px;
-    min-width: 80px;
+    align-items: center;
+    height: 40px;
+}
+
+#contact_button {
+    background-color: #314B6E;
+    color: #BDB3A3;
+    display: flex;
+    align-items: center;
 }
 
 .interactive-map{
@@ -128,6 +127,25 @@ footer{
     background-color: #314B6E;
     color: #BDB3A3;
 }
+
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.nav-btn {
+    color:#BDB3A3;
+    background-color:#607EA2;
+}
+
+.pagination-controls button:disabled {
+    cursor: not-allowed;
+}
+
+
 
 gmp-map {
     height: 90%;
