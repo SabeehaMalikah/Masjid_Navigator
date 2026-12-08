@@ -7,6 +7,7 @@ let userCoordinates = null;
 let lastBoundsKey = "";
 
 const API_BASE_URL = "https://masjid-navigator.onrender.com"
+const SUPABASE_STORAGE_URL = "https://xvbevigfvpfblnllnypu.supabase.co/storage/v1/object/public/mosque-photos";
 
 async function fetchAllMosques() {
     const res = await fetch(`${API_BASE_URL}/mosques/?limit=1000`)
@@ -177,7 +178,7 @@ function populateMosqueCards(mosques, userCoordinates) {
         const card = document.createElement("div");
         card.classList.add("mosque-card");
         
-        const imagePath = `images/mosques/${mosque.google_places_id}.jpg`;
+        const imagePath = `${SUPABASE_STORAGE_URL}/${mosque.google_places_id}.jpg`;
         const distance = calculateDistanceMiles(userCoordinates, mosque.latitude, mosque.longitude);
         const distanceLabel = distance !== null ? `${distance} mi` : "Distance";
         const directionsUrl = buildDirectionsUrl(userCoordinates, mosque);
