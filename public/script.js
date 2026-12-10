@@ -85,36 +85,36 @@ function renderCurrentPage() {
 }
 
 // Haversine Distance
-// function calculateDistanceMiles(userCoords, mosqueLat, mosqueLng) {
-//     if (!userCoords || mosqueLat == null || mosqueLng == null) return null;
-
-//     const toRadians = (deg) => (deg * Math.PI) / 180;
-//     const earthRadiusMiles = 3958.8; // Earth's radius in miles
-
-//     const dLat = toRadians(Number(mosqueLat) - userCoords.lat);
-//     const dLng = toRadians(Number(mosqueLng) - userCoords.lng);
-
-//     const a =
-//         Math.sin(dLat / 2) ** 2 +
-//         Math.cos(toRadians(userCoords.lat)) *
-//             Math.cos(toRadians(Number(mosqueLat))) *
-//             Math.sin(dLng / 2) ** 2;
-
-//     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-//     const distance = earthRadiusMiles * c;
-
-//     return distance.toFixed(1); 
-// }
-
 function calculateDistanceMiles(userCoords, mosqueLat, mosqueLng) {
     if (!userCoords || mosqueLat == null || mosqueLng == null) return null;
 
-    const pointA = new google.maps.LatLng(userCoords.lat, userCoords.lng);
-    const pointB = new google.maps.LatLng(Number(mosqueLat), Number(mosqueLng));
-    const distanceInMeters = google.maps.geometry.spherical.computeDistanceBetween(pointA, pointB)
+    const toRadians = (deg) => (deg * Math.PI) / 180;
+    const earthRadiusMiles = 3958.8; // Earth's radius in miles
 
-    return (distanceInMeters*0.000621371).toFixed(1); 
+    const dLat = toRadians(Number(mosqueLat) - userCoords.lat);
+    const dLng = toRadians(Number(mosqueLng) - userCoords.lng);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(userCoords.lat)) *
+            Math.cos(toRadians(Number(mosqueLat))) *
+            Math.sin(dLng / 2) ** 2;
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const distance = earthRadiusMiles * c;
+
+    return distance.toFixed(1); 
 }
+
+// function calculateDistanceMiles(userCoords, mosqueLat, mosqueLng) {
+//     if (!userCoords || mosqueLat == null || mosqueLng == null) return null;
+
+//     const pointA = new google.maps.LatLng(userCoords.lat, userCoords.lng);
+//     const pointB = new google.maps.LatLng(Number(mosqueLat), Number(mosqueLng));
+//     const distanceInMeters = google.maps.geometry.spherical.computeDistanceBetween(pointA, pointB)
+
+//     return (distanceInMeters*0.000621371).toFixed(1); 
+// }
 
 function buildDirectionsUrl(userCoords, mosque) {
     const baseUrl = "https://www.google.com/maps/dir/?api=1";
@@ -182,9 +182,16 @@ function populateMosqueCards(mosques, userCoordinates) {
         const distance = calculateDistanceMiles(userCoordinates, mosque.latitude, mosque.longitude);
         const distanceLabel = distance !== null ? `${distance} mi` : "Distance";
         const directionsUrl = buildDirectionsUrl(userCoordinates, mosque);
-
+        
+        let womensBadge = `<button class="mosque-feature verified">? Women's Section</button>`;
+        if (mosque.has_womens_section === true) {
+            womensBadge = `<button class="mosque-feature verified" type="button">&#10003; Women's Section</button>`;
+        } else if (mosque.has_womens_section === false) {
+            womensBadge = `<button class="mosque-feature" type="button">&#10007; No Women's Section</button>`;
+        }
+        
         card.innerHTML = `
-            <img src="${imagePath}" alt="Photo of ${mosque.name}" onerror="this.onerror=null; this.src='images/empty_box.png';">
+            <img src="${imagePath}" alt="Photo of ${mosque.name}" onerror="this.onerror=null; this.src='images/mosque_silhoutte.png';">
             <div class="card-details">
                 <h3>
                     ${mosque.name}
@@ -193,7 +200,7 @@ function populateMosqueCards(mosques, userCoordinates) {
                     ${mosque.address}
                 </p>
             <div class="badge-group">
-                    <button class="mosque-feature verified">&#10003; Women's Section</button>
+                    ${womensBadge}
                     <button class="mosque-feature">&#9733; ${mosque.rating}</button>
                     <a class="mosque-feature" href="${directionsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Get directions to ${mosque.name}">
                         <button type="button" class="mosque-feature"> &#128205; ${distanceLabel} </button>

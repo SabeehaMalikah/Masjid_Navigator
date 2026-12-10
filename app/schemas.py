@@ -11,6 +11,7 @@ class Mosque(BaseModel):
     rating: Optional[float] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    has_womens_section: Optional[bool] = None
 
     class Config:
         orm_mode = True
