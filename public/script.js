@@ -1,28 +1,49 @@
-const PAGE_SIZE = 4;
+const PAGE_SIZE = document.querySelector(".dashboard-grid") ? 8 : 4;
 let allMosques = [];
 let visibleMosques = [];
 let currentPage = 0;
 let mapTools = null;
 let userCoordinates = null;
 let lastBoundsKey = "";
+let activeFacilityFilters = new Set();
+let mapMarkers = [];
 
 const API_BASE_URL = "https://masjid-navigator.onrender.com"
 const SUPABASE_STORAGE_URL = "https://xvbevigfvpfblnllnypu.supabase.co/storage/v1/object/public/mosque-photos";
 
 async function fetchAllMosques() {
-    const res = await fetch(`${API_BASE_URL}/mosques/?limit=1000`)
+    const cached = sessionStorage.getItem("cachedMosques");
+    if (cached) {
+        return JSON.parse(cached);
+    }
+
+    const res = await fetch(`${API_BASE_URL}/mosques/?limit=1000`);
     if (!res.ok) {
         throw new Error(`HTTP error! Status: ${res.status}`);
     }
 
-    return await res.json();
+    const data = await res.json();
+    sessionStorage.setItem("cachedMosques", JSON.stringify(data));
+    return data;
+}
+
+function getFilteredMosques(mosques) {
+    if (activeFacilityFilters.size === 0) return mosques;
+    return mosques.filter((mosque) =>
+        [...activeFacilityFilters].every((facilityKey) => {
+            // Supports flat fields (mosque.has_womens_section) or nested (mosque.facilities?.has_womens_section)
+            return Boolean(mosque[facilityKey] ?? mosque.facilities?.[facilityKey]);
+        })
+    );
 }
 
 function renderAllMapMarkers(mosques, mapTools) {
     if (!mapTools) return;
     const { innerMap, AdvancedMarkerElement } = mapTools;
-
-    mosques.forEach((mosque) => {
+    mapMarkers.forEach(m => m.map = null); 
+    mapMarkers = [];
+    const filteredMosques = getFilteredMosques(mosques);
+    filteredMosques.forEach((mosque) => {
         if (mosque.latitude != null && mosque.longitude != null) {
             const mosquePin = document.createElement("img");
             mosquePin.src = "images/mosque_map_marker.png";
@@ -31,29 +52,37 @@ function renderAllMapMarkers(mosques, mapTools) {
             mosquePin.style.height = "32px";
             mosquePin.style.objectFit = "contain";
 
-            new AdvancedMarkerElement({
+            const marker = new AdvancedMarkerElement({
                 map: innerMap,
                 position: { lat: mosque.latitude, lng: mosque.longitude },
                 title: mosque.name,
-                content: mosquePin
+                content: mosquePin,
             });
+
+            mapMarkers.push(marker);
         }
     });
 }
 
-function syncListWithMap() {
+let lastMapViewKey = "";
+
+function syncListWithMap(forceRefresh = false) {
+    const filteredMosques = getFilteredMosques(allMosques);
+
     if (!mapTools || !mapTools.innerMap) {
-        // Fallback for dashboard.html (where there is no map)
-        visibleMosques = [...allMosques];
+        visibleMosques = [...filteredMosques];
     } else {
         const bounds = mapTools.innerMap.getBounds();
-        if (!bounds) return;
+        const center = mapTools.innerMap.getCenter();
+        const zoom = mapTools.innerMap.getZoom();
+        if (!bounds || !center) return;
 
-        const boundsKey = bounds.toUrlValue();
-        if (boundsKey === lastBoundsKey) return;
-        lastBoundsKey = boundsKey;
+        // Only reset pagination if the user actually panned (center moved) or zoomed
+        const viewKey = `${center.lat().toFixed(4)},${center.lng().toFixed(4)}|${zoom}`;
+        if (!forceRefresh && viewKey === lastMapViewKey) return;
+        lastMapViewKey = viewKey;
 
-        visibleMosques = allMosques.filter((mosque) => {
+        visibleMosques = filteredMosques.filter((mosque) => {
             if (mosque.latitude == null || mosque.longitude == null) return false;
             return bounds.contains({
                 lat: Number(mosque.latitude),
@@ -183,13 +212,13 @@ function populateMosqueCards(mosques, userCoordinates) {
         const distanceLabel = distance !== null ? `${distance} mi` : "Distance";
         const directionsUrl = buildDirectionsUrl(userCoordinates, mosque);
         
-        let womensBadge = `<button class="mosque-feature verified">? Women's Section</button>`;
+        let womensBadge = `<button class="mosque-feature unverified">? Women's Section</button>`;
         if (mosque.has_womens_section === true) {
             womensBadge = `<button class="mosque-feature verified" type="button">&#10003; Women's Section</button>`;
         } else if (mosque.has_womens_section === false) {
             womensBadge = `<button class="mosque-feature" type="button">&#10007; No Women's Section</button>`;
         }
-        
+
         card.innerHTML = `
             <img src="${imagePath}" alt="Photo of ${mosque.name}" onerror="this.onerror=null; this.src='images/mosque_silhoutte.png';">
             <div class="card-details">
@@ -302,40 +331,126 @@ async function handleLocationSearch(query) {
     }
 }
 
+function renderActiveFilterPills() {
+    const pillsContainer = document.getElementById("active-filter-pills");
+    if (!pillsContainer) return;
+
+    pillsContainer.innerHTML = "";
+
+    activeFacilityFilters.forEach((facilityKey) => {
+        const checkbox = document.querySelector(
+            `#filter-menu input[type="checkbox"][data-facility="${facilityKey}"]`
+        );
+        const label = checkbox?.dataset.label || facilityKey;
+        const iconSrc = checkbox?.dataset.icon || "";
+
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill";
+        pill.setAttribute("aria-label", `Remove ${label} filter`);
+        pill.innerHTML = `
+            ${iconSrc ? `<img class="nav-icon" src="${iconSrc}" alt="">` : ""}
+            <span>${label}</span>
+            <span class="pill-remove" aria-hidden="true">&times;</span>
+        `;
+
+        // Clicking the pill removes the filter and unchecks the dropdown checkbox
+        pill.addEventListener("click", () => {
+            activeFacilityFilters.delete(facilityKey);
+            if (checkbox) checkbox.checked = false;
+            renderActiveFilterPills();
+            renderAllMapMarkers(allMosques, mapTools);
+            syncListWithMap(true);
+        });
+
+        pillsContainer.appendChild(pill);
+    });
+}
+
 async function initApp() {
     try {
-        const [mosques, loadedMapTools, loadedUserCoordinates] = await Promise.all([
+        // 1. Load mosques (from sessionStorage or API) and map immediately
+        const [mosques, loadedMapTools] = await Promise.all([
             fetchAllMosques(),
             initMap(),
-            getUserLocation()
         ]);
 
         allMosques = mosques;
         mapTools = loadedMapTools;
-        userCoordinates = loadedUserCoordinates;
 
-        // sort allMosques nearest-to-farthest once if user location is granted
-        if (userCoordinates) {
+        renderAllMapMarkers(allMosques, mapTools);
+
+        if (mapTools && mapTools.innerMap) {
+            mapTools.innerMap.addListener("idle", () => syncListWithMap(false));
+        } else {
+            visibleMosques = getFilteredMosques(allMosques);
+            renderCurrentPage();
+        }
+
+        // 2. Fetch user location in the background so it doesn't delay initial render
+        getUserLocation().then((coords) => {
+            if (!coords) return;
+            userCoordinates = coords;
+
             allMosques.sort((a, b) => {
                 const distA = Number(calculateDistanceMiles(userCoordinates, a.latitude, a.longitude) ?? Infinity);
                 const distB = Number(calculateDistanceMiles(userCoordinates, b.latitude, b.longitude) ?? Infinity);
                 return distA - distB;
             });
-        }
-        // populateMosqueCards(mosques, userCoordinates);
-        renderAllMapMarkers(mosques, mapTools);
-        centerMapOnUser(userCoordinates, mapTools);
+
+            if (mapTools && mapTools.innerMap) {
+                centerMapOnUser(userCoordinates, mapTools);
+            } else {
+                visibleMosques = getFilteredMosques(allMosques);
+                renderCurrentPage();
+            }
+        });
     } catch (error) {
         console.error("Failed to initialize app:", error);
     }
 
     if (mapTools && mapTools.innerMap) {
-        mapTools.innerMap.addListener("idle", syncListWithMap);
+        mapTools.innerMap.addListener("idle", () => syncListWithMap(false));
     } else {
         // On dashboard.html (no map), show all mosques paginated 4 at a time
-        visibleMosques = [...allMosques];
+        visibleMosques = getFilteredMosques(allMosques);
         renderCurrentPage();
     }
+
+    const filterToggleBtn = document.getElementById("filter-toggle-btn");
+    const filterMenu = document.getElementById("filter-menu");
+
+    filterToggleBtn?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = !filterMenu.hidden;
+        filterMenu.hidden = isOpen;
+        filterToggleBtn.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    // Close the filter menu if the user clicks anywhere outside it
+    document.addEventListener("click", (event) => {
+        if (
+            filterMenu &&
+            !filterMenu.hidden &&
+            !filterMenu.contains(event.target) &&
+            !filterToggleBtn.contains(event.target)
+        ) {
+            filterMenu.hidden = true;
+            filterToggleBtn.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.querySelectorAll('#filter-menu input[type="checkbox"]').forEach((checkbox) => {
+        checkbox.addEventListener("change", (e) => {
+            const key = e.target.dataset.facility;
+            if (e.target.checked) activeFacilityFilters.add(key);
+            else activeFacilityFilters.delete(key);
+
+            renderActiveFilterPills();
+            renderAllMapMarkers(allMosques, mapTools);
+            syncListWithMap(true);
+        });
+    });
 
     document.getElementById("prev-btn")?.addEventListener("click", () => {
         if (currentPage > 0) {
