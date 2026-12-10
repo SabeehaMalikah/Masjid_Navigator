@@ -93,7 +93,7 @@ footer {
     display: grid;
 }
 
-.list-section.dashboard-list{
+.dashboard-grid{
     width: 100%;
     grid-template-columns: repeat(2, 1fr);
 }

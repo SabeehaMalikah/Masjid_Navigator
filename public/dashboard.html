@@ -42,10 +42,8 @@
     </nav>
     <main>
         <section class="list-section dashboard-list" aria-labelledby="directory-heading">
-            <h2>
-                List View
-            </h2>
-            <div class="mosque-card">
+            <div id="mosque-cards-container" class="dashboard-grid">
+                <div class="mosque-card">
                 <img src="images/empty_box.png" alt="placeholder for mosque image">
                 <div class="card-details">
                     <h3>
@@ -58,76 +56,83 @@
                         <button class="mosque-feature verified">&#10003; Women's Section</button>
                         <button class="mosque-feature">&#9733; Rating</button>
                         <button class="mosque-feature">&#128205 Distance</button>
+                    </div>
+                </div>
+                </div>
+
+                <div class="mosque-card">
+                    <img src="images/empty_box.png" alt="placeholder for mosque image">
+                    <div class="card-details">
+                        <h3>
+                            Mosque Name
+                        </h3>
+                        <p>
+                            Address
+                        </p>
+                    <div class="badge-group">
+                            <button class="mosque-feature verified">&#10003; Women's Section</button>
+                            <button class="mosque-feature">&#9733; Rating</button>
+                            <button class="mosque-feature">&#128205 Distance</button>
+                        </div>
+                        </div>
+                </div>
+
+                <div class="mosque-card">
+                    <img src="images/empty_box.png" alt="placeholder for mosque image">
+                    <div class="card-details">
+                        <h3>
+                            Mosque Name
+                        </h3>
+                        <p>
+                            Address
+                        </p>
+                    <div class="badge-group">
+                            <button class="mosque-feature verified">&#10003; Women's Section</button>
+                            <button class="mosque-feature">&#9733; Rating</button>
+                            <button class="mosque-feature">&#128205 Distance</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mosque-card">
+                    <img src="images/empty_box.png" alt="placeholder for mosque image">
+                    <div class="card-details">
+                        <h3>
+                            Mosque Name
+                        </h3>
+                        <p>
+                            Address
+                        </p>
+                    <div class="badge-group">
+                            <button class="mosque-feature verified">&#10003; Women's Section</button>
+                            <button class="mosque-feature">&#9733; Rating</button>
+                            <button class="mosque-feature">&#128205 Distance</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mosque-card">
+                    <img src="images/empty_box.png" alt="placeholder for mosque image">
+                    <div class="card-details">
+                        <h3>
+                            Mosque Name
+                        </h3>
+                        <p>
+                            Address
+                        </p>
+                    <div class="badge-group">
+                            <button class="mosque-feature verified">&#10003; Women's Section</button>
+                            <button class="mosque-feature">&#9733; Rating</button>
+                            <button class="mosque-feature">&#128205 Distance</button>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <div class="mosque-card">
-                <img src="images/empty_box.png" alt="placeholder for mosque image">
-                <div class="card-details">
-                    <h3>
-                        Mosque Name
-                    </h3>
-                    <p>
-                        Address
-                    </p>
-                <div class="badge-group">
-                        <button class="mosque-feature verified">&#10003; Women's Section</button>
-                        <button class="mosque-feature">&#9733; Rating</button>
-                        <button class="mosque-feature">&#128205 Distance</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mosque-card">
-                <img src="images/empty_box.png" alt="placeholder for mosque image">
-                <div class="card-details">
-                    <h3>
-                        Mosque Name
-                    </h3>
-                    <p>
-                        Address
-                    </p>
-                <div class="badge-group">
-                        <button class="mosque-feature verified">&#10003; Women's Section</button>
-                        <button class="mosque-feature">&#9733; Rating</button>
-                        <button class="mosque-feature">&#128205 Distance</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mosque-card">
-                <img src="images/empty_box.png" alt="placeholder for mosque image">
-                <div class="card-details">
-                    <h3>
-                        Mosque Name
-                    </h3>
-                    <p>
-                        Address
-                    </p>
-                <div class="badge-group">
-                        <button class="mosque-feature verified">&#10003; Women's Section</button>
-                        <button class="mosque-feature">&#9733; Rating</button>
-                        <button class="mosque-feature">&#128205 Distance</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mosque-card">
-                <img src="images/empty_box.png" alt="placeholder for mosque image">
-                <div class="card-details">
-                    <h3>
-                        Mosque Name
-                    </h3>
-                    <p>
-                        Address
-                    </p>
-                <div class="badge-group">
-                        <button class="mosque-feature verified">&#10003; Women's Section</button>
-                        <button class="mosque-feature">&#9733; Rating</button>
-                        <button class="mosque-feature">&#128205 Distance</button>
-                    </div>
-                </div>
+            
+            <div class="pagination-controls">
+                <button id="prev-btn" class="nav-btn" disabled>Previous</button>
+                <span id="page-indicator">Page 1</span>
+                <button id="next-btn" class="nav-btn">Next</button>
             </div>
 
         </section>
