@@ -2,6 +2,21 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+header,
+nav,
+main,
+footer {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
 button,
 input,
 select,
@@ -483,6 +498,30 @@ input:focus-visible {
 }
 
 @media (max-width: 768px) {
+    html,
+    body {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        box-sizing: border-box;
+    }
+
+    header,
+    nav.navigation-bar,
+    main,
+    section,
+    .map-section,
+    .list-section,
+    #mosque-cards-container,
+    #mosque-cards-container.dashboard-grid,
+    .mosque-card,
+    footer {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
     body {
         height: auto;
         overflow: auto;
@@ -513,7 +552,6 @@ input:focus-visible {
         font-size: 0.88rem;
     }
 
-    /* 2. Keep Filters (left) and Dashboard / Map View (right) on ONE line */
     nav.navigation-bar {
         flex-wrap: nowrap;
         justify-content: space-between;
@@ -567,7 +605,6 @@ input:focus-visible {
         height: 14px;
     }
 
-    /* 3. Un-squish mosque cards on mobile */
     main {
         flex-direction: column;
         padding: 12px 10px;
@@ -617,6 +654,12 @@ input:focus-visible {
         height: 68px;
     }
 
+    .card-details {
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
     .card-details h3 {
         font-size: 0.98rem;
     }
@@ -626,12 +669,24 @@ input:focus-visible {
     }
 
     .badge-group {
-        gap: 5px;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: clamp(4px, 1.5vw, 8px);
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
     }
 
     .mosque-feature {
-        padding: 2px 6px;
-        font-size: 0.74rem;
+        font-size: clamp(0.68rem, 2.9vw, 0.78rem);
+        padding: 3px clamp(5px, 1.8vw, 8px);
+        white-space: nowrap;
+        flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .pagination-controls {
