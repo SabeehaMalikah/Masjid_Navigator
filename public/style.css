@@ -445,12 +445,25 @@ footer {
     padding: 8px 0 18px 0;
 }
 
-.nav-btn{
+.nav-btn {
     background-color: #607EA2;
-    font: inherit;
+    color: #1A2433;
+    border: 1px solid #314B6E;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: "Inria Serif", serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background-color: #7D95B2;
 }
 
 .pagination-controls button:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
@@ -475,7 +488,6 @@ input:focus-visible {
         overflow: auto;
     }
 
-    /* 1. Symmetrical mobile header with centered brand + smaller centered search bar */
     header {
         display: flex;
         flex-direction: column;
@@ -524,10 +536,19 @@ input:focus-visible {
     }
 
     .filter-pill {
-        padding: 3px 8px;
-        font-size: 0.78rem;
+        padding: 4px 8px;
+        border-radius: 14px;
         gap: 4px;
-        white-space: nowrap;
+    }
+
+    .filter-pill .pill-label {
+        display: none;
+    }
+
+    .filter-pill .pill-remove {
+        display: inline;
+        margin-left: 0;
+        font-size: 0.95rem;
     }
 
     .view-switcher {
@@ -564,11 +585,26 @@ input:focus-visible {
         height: 300px;
     }
 
-    #mosque-cards-container,
+    .list-section {
+        flex: none;
+        height: 410px;
+        padding: 10px;
+    }
+
+    #mosque-cards-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
     #mosque-cards-container.dashboard-grid {
         grid-template-columns: 1fr;
-        grid-template-rows: none;
+        grid-template-rows: repeat(8, minmax(0, 1fr));
         gap: 10px;
+    }
+
+    .list-section.dashboard-list {
+        height: 820px;
     }
 
     .mosque-card {
@@ -598,11 +634,15 @@ input:focus-visible {
         font-size: 0.74rem;
     }
 
-    /* Keep pagination controls clear of mobile browser bottom bars */
     .pagination-controls {
-        padding: 10px 0 20px 0;
-        gap: 10px;
-        font-size: 0.9rem;
+        padding: 10px 8px 20px 8px;
+        gap: 8px;
+        font-size: 0.85rem;
+    }
+
+    .nav-btn {
+        padding: 5px 10px;
+        font-size: 0.85rem;
     }
 
     footer {

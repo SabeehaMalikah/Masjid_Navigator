@@ -349,7 +349,7 @@ function renderActiveFilterPills() {
         pill.setAttribute("aria-label", `Remove ${label} filter`);
         pill.innerHTML = `
             ${iconSrc ? `<img class="nav-icon" src="${iconSrc}" alt="">` : ""}
-            <span>${label}</span>
+            <span class="pill-label">${label}</span>
             <span class="pill-remove" aria-hidden="true">&times;</span>
         `;
 
