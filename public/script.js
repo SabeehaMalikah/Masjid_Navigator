@@ -226,15 +226,14 @@ function populateMosqueCards(mosques, userCoordinates) {
                     ${mosque.name}
                 </h3>
                 <p>
-                    ${mosque.address}
+                    <a class="mosque-address-link" href="${directionsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Get directions to ${mosque.name}">
+                        ${mosque.address}
+                    </a>
                 </p>
             <div class="badge-group">
                     ${womensBadge}
                     <button class="mosque-feature">&#9733; ${mosque.rating}</button>
-                    <a class="mosque-feature" href="${directionsUrl}" target="_blank" rel="noopener noreferrer" aria-label="Get directions to ${mosque.name}">
-                        <button type="button" class="mosque-feature"> &#128205; ${distanceLabel} </button>
-                    </a>
-                </div>
+                    <button class="mosque-feature" type="button">&#128205; ${distanceLabel}</button>                </div>
             </div>
         `;
 

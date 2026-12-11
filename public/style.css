@@ -1,3 +1,14 @@
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: "Inria Serif", serif;
+}
+
 body{
     background-color: #BDB3A3;
     margin: 0;
@@ -397,6 +408,32 @@ footer {
 .mosque-feature{
     background-color: #314B6E;
     color: #BDB3A3;
+    border: transparent;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: "Inria Serif", serif;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.mosque-address-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(189, 179, 163, 0.55);
+    text-underline-offset: 2px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.mosque-address-link:hover {
+    color: #F5F2EB;
+    text-decoration-color: #F5F2EB;
 }
 
 .pagination-controls {
@@ -438,44 +475,138 @@ input:focus-visible {
         overflow: auto;
     }
 
+    /* 1. Symmetrical mobile header with centered brand + smaller centered search bar */
     header {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 12px;
+        justify-content: center;
+        height: auto;
+        padding: 10px 12px 12px 12px;
+        gap: 8px;
     }
 
     .brand {
-        flex-shrink: 0;
-        font-size: 1rem;
+        justify-self: center;
+        font-size: 1.15rem;
     }
 
     .search-wrapper {
-        flex: 1;
-        min-width: 0;
-        width: auto;
-        max-width: none;
+        width: 85%;
+        max-width: 340px;
         padding: 5px 12px;
     }
 
     #search-bar {
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
 
+    /* 2. Keep Filters (left) and Dashboard / Map View (right) on ONE line */
+    nav.navigation-bar {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .nav-filters {
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .filters-btn {
+        padding: 4px 8px;
+        font-size: 0.82rem;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .filter-pill {
+        padding: 3px 8px;
+        font-size: 0.78rem;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .view-switcher {
+        flex-shrink: 0;
+    }
+
+    .view-tab {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .nav-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* 3. Un-squish mosque cards on mobile */
     main {
         flex-direction: column;
+        padding: 12px 10px;
+        gap: 12px;
+    }
+
+    .map-section,
+    .list-section {
+        padding: 10px;
     }
 
     gmp-map {
         position: static;
         width: 100%;
-        height: 320px;
+        height: 300px;
     }
 
     #mosque-cards-container,
     #mosque-cards-container.dashboard-grid {
         grid-template-columns: 1fr;
         grid-template-rows: none;
+        gap: 10px;
+    }
+
+    .mosque-card {
+        padding: 8px 10px;
+        gap: 10px;
+    }
+
+    .mosque-card img {
+        width: 68px;
+        height: 68px;
+    }
+
+    .card-details h3 {
+        font-size: 0.98rem;
+    }
+
+    .card-details p {
+        font-size: 0.82rem;
+    }
+
+    .badge-group {
+        gap: 5px;
+    }
+
+    .mosque-feature {
+        padding: 2px 6px;
+        font-size: 0.74rem;
+    }
+
+    /* Keep pagination controls clear of mobile browser bottom bars */
+    .pagination-controls {
+        padding: 10px 0 20px 0;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+
+    footer {
+        padding: 0 12px;
+        font-size: 0.95rem;
     }
 }
