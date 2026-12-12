@@ -26,9 +26,7 @@ Project milestones, completed tasks, and weekly timelines are tracked in [PROJEC
   - *Requests:* HTTP library used to fetch raw mosque metadata, coordinates, and reviews from the Google Places API.
   - *spaCy:* NLP framework used for keyword extraction and context/sentiment analysis to parse review text. This will be used to distinguish "has a women's section" from "no women's section" and help set database facility flags automatically.
 
-- **Frontend UI: React.js, Tailwind CSS & Google Maps SDK**
-  - *React.js:* Allows for real-time UI updates when applying filters.
-  - *Tailwind CSS:* Used to build a responsive and clean UI design.
+- **Frontend UI: HTML, JavaScript, CSS & Google Maps SDK**
   - *Google Maps SDK:* Dynamically renders map markers based on user location.
 
 - **Version Control & Tooling:** Git, GitHub, VS Code

@@ -66,26 +66,26 @@
 - [x] Create `GET /mosques` route to fetch all mosques from the database.
 
 ## Week 9
-- [ ] Implement API filtering logic.
-- [ ] Add geospatial coordinates.
+- [x] Implement API filtering logic.
+- [x] Add geospatial coordinates.
 
 ## Week 10
 - [x] API testing.
 
 ## Week 11
-- [x] React setup + UI layout
+- [x] Frontend setup + UI layout
 
 ## Week 12
-- [x] Connect React frontend and FastAPI backend.
-- [ ] Build interactive filter controls.
+- [x] Connect frontend and FastAPI backend.
+- [x] Build interactive filter controls.
 
 ## Week 13
 - [x] Integrate Google Maps JavaScript SDK.
-- [ ] Display map centered on user location with markers for mosques nearby matching filter options.
-- [ ] Connect map markers to mosque cards (clicking markers opens mosque's profile).
+- [x] Display map centered on user location with markers for mosques nearby matching filter options.
+- [x] Connect map markers to mosque cards (clicking markers opens mosque's profile).
 
 ## Week 14
-- [ ] Testing and debugging across phone and desktop.
+- [x] Testing and debugging across phone and desktop.
 
 ## Week 15
-- [ ] Final submissions
+- [x] Final submissions
